@@ -179,6 +179,10 @@ export const MESSAGES = {
     en: () => `SchoolSoft returned a guardian profile with no children; there is nothing to show.`,
     sv: () => `SchoolSoft returnerade en vårdnadshavare utan barn; det finns inget att visa.`,
   },
+  news_attachment_not_found: {
+    en: (p) => `News item ${p.id} has no attachment${p.name ? ` named "${p.name}"` : ""}.`,
+    sv: (p) => `Nyhet ${p.id} har ingen bilaga${p.name ? ` som heter "${p.name}"` : ""}.`,
+  },
   subject_not_found: {
     en: (p) => `No subject matching "${p.subject}" for this child. Available: ${p.available}.`,
     sv: (p) =>
@@ -391,6 +395,18 @@ export const HINTS = {
       cli: `Kör: schoolsoft-agent list-children`,
       mcp: `Anropa schoolsoft_list_children och använd ett av id:na.`,
       http: `Läs GET /api/v1/children och använd ett av id:na.`,
+    },
+  },
+  news_item: {
+    en: {
+      cli: `Run: schoolsoft-agent get-news-item --news-id <id> to see its attachments (ids from get-news)`,
+      mcp: `Call schoolsoft_get_news_item to see the item's attachments (ids from schoolsoft_get_news).`,
+      http: `News attachments are not available through the connector.`,
+    },
+    sv: {
+      cli: `Kör: schoolsoft-agent get-news-item --news-id <id> för att se bilagorna (id från get-news)`,
+      mcp: `Anropa schoolsoft_get_news_item för att se nyhetens bilagor (id från schoolsoft_get_news).`,
+      http: `Nyhetsbilagor är inte tillgängliga via anslutningen.`,
     },
   },
   subject_rooms: {

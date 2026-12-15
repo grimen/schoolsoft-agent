@@ -17,6 +17,6 @@ npm install -g --prefix "$SMOKE/prefix" --no-audit --no-fund --silent "$SMOKE"/s
 BIN="$SMOKE/prefix/bin"
 test -x "$BIN/schoolsoft-agent" && test -x "$BIN/schoolsoft-agent-mcp"
 "$BIN/schoolsoft-agent" --version | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+'
-SCHOOLSOFT_CONFIG_DIR="$SMOKE/cfg" node "$(dirname "$0")/mcp-probe.mjs" 25 "$BIN/schoolsoft-agent-mcp"
+SCHOOLSOFT_CONFIG_DIR="$SMOKE/cfg" node "$(dirname "$0")/mcp-probe.mjs" 27 "$BIN/schoolsoft-agent-mcp"
 node "$(dirname "$0")/client-probe.mjs" "$SMOKE/prefix/lib"
 echo "PACK SMOKE PASSED"

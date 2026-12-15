@@ -183,6 +183,15 @@ test("the live sender: one request with the portal's headers; JSON, text and coo
   assert.equal(portal.seen.length, 4, "the manual redirect was not followed");
   assert.equal(budget.calls.length, 4);
   assert.equal(budget.answers[3].retryAfter, "4");
+
+  const file = await send(
+    `${portal.base}/taby/html`,
+    "taby",
+    { redirect: "follow", responseType: "bytes" },
+    "UA",
+  );
+  assert.ok(file.data instanceof Uint8Array, "a file comes back as its bytes");
+  assert.equal(Buffer.from(file.data).toString("utf8"), "<html>login</html>");
 });
 
 type Hop = { status: number; headers?: Record<string, string> };

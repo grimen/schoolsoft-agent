@@ -54,6 +54,7 @@ Same as for every host: [Get started](../getting-started/README.md#4-optional-ex
 | `SCHOOLSOFT_ORGID`          | Organisation id, only if your school needs it explicitly     |
 | `SCHOOLSOFT_CONFIG_DIR`     | Where config and caches live                                 |
 | `SCHOOLSOFT_STATE_DIR`      | Where the encrypted session lives                            |
+| `SCHOOLSOFT_DOWNLOAD_DIR`   | Where `save_news_attachments` saves files                    |
 | `SCHOOLSOFT_BROWSER_ENGINE` | `chromium` (default) or `cdp` for an external browser engine |
 | `SCHOOLSOFT_BROWSER_CDP`    | The CDP endpoint when the engine is `cdp`                    |
 | `SCHOOLSOFT_LANG`           | `en` or `sv` for messages; defaults from the system locale   |

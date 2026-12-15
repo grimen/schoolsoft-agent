@@ -118,7 +118,7 @@ test("each operation declares exactly the portal capabilities its source uses; t
 test("registry lookups", () => {
   assert.equal(getOperation("get_schedule")?.title, "Get schedule");
   assert.equal(getOperation("nope"), undefined);
-  assert.equal(operations.length, 25);
+  assert.equal(operations.length, 27);
 });
 
 test("every operation that declares an output schema is validated by runOperation", async () => {

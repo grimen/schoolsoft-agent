@@ -123,6 +123,112 @@ test("browser-backed and web-gated operations return the child plus the portal p
   assert.equal(crit.page.title, "Kriterier Bild");
 });
 
+test("get_news_item: the item in full for the child, by its id", async () => {
+  const { ctx } = makeContext();
+  await run("login", ctx);
+  const r = await run("get_news_item", ctx, { news_id: 528556 });
+  assert.ok(r.child, "names the child");
+  assert.equal(r.news.id, 528556);
+  assert.deepEqual(r.news.attachments, [{ fileId: 688790, name: "Vecka 50.pdf", type: "PDF" }]);
+});
+
+test("save_news_attachments: one news item's files saved privately in the download folder", async () => {
+  const { mkdtempSync, readFileSync, statSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const downloadDir = join(mkdtempSync(join(tmpdir(), "ss-save-")), "downloads");
+  const { ctx } = makeContext({ config: { downloadDir } });
+  await run("login", ctx);
+  const r = await run("save_news_attachments", ctx, { news_id: 528556 });
+  const dir = join(downloadDir, "news-528556");
+  assert.deepEqual(r.saved, [
+    {
+      newsId: 528556,
+      fileId: 688790,
+      name: "Vecka 50.pdf",
+      path: join(dir, "Vecka 50.pdf"),
+      bytes: "%PDF 528556/688790".length,
+      contentType: "application/pdf",
+    },
+    {
+      newsId: 528556,
+      fileId: 688791,
+      name: "Matsedel.pdf",
+      path: join(dir, "Matsedel.pdf"),
+      bytes: "%PDF 528556/688791".length,
+      contentType: "application/pdf",
+    },
+  ]);
+  assert.equal(readFileSync(join(dir, "Vecka 50.pdf"), "utf8"), "%PDF 528556/688790");
+  if (process.platform !== "win32") {
+    assert.equal(statSync(join(dir, "Vecka 50.pdf")).mode & 0o777, 0o600, "only the user");
+    assert.equal(statSync(downloadDir).mode & 0o777, 0o700);
+  }
+  const one = await run("save_news_attachments", ctx, { news_id: 528556, name: "Vecka 50.pdf" });
+  assert.deepEqual(
+    one.saved.map((s: { fileId: number }) => s.fileId),
+    [688790],
+    "name picks one; saved again, the same file is replaced",
+  );
+
+  for (const args of [{ news_id: 1 }, { news_id: 528556, name: "Annan.pdf" }])
+    await assert.rejects(
+      run("save_news_attachments", ctx, args),
+      (e: Error & { key?: string; kind?: string }) =>
+        e.key === "news_attachment_not_found" && e.kind === "input",
+    );
+  await assert.rejects(
+    run("save_news_attachments", ctx, { news_id: 1 }),
+    /News item 1 has no attachment\./,
+  );
+  await assert.rejects(
+    run("save_news_attachments", ctx, { news_id: 1, name: "x.pdf" }),
+    /no attachment named "x\.pdf"/,
+  );
+});
+
+test("save_news_attachments: unsafe and repeated names stay inside the item's folder", async () => {
+  const { mkdtempSync, readdirSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { fakePortal } = await import("../helpers/fakes.js");
+  const downloadDir = mkdtempSync(join(tmpdir(), "ss-save-"));
+  const { ctx } = makeContext({
+    config: { downloadDir },
+    portal: {
+      ...fakePortal,
+      getNewsAttachments: async () => [
+        { fileId: 1, name: "../../etc/passwd", type: "" },
+        { fileId: 2, name: "Soc för ...pdf", type: "PDF" },
+        { fileId: 3, name: "Soc för ...pdf", type: "PDF" },
+        { fileId: 4, name: " .. ", type: "" },
+      ],
+    } as never,
+  });
+  await run("login", ctx);
+  const r = await run("save_news_attachments", ctx, { news_id: 7 });
+  const dir = join(downloadDir, "news-7");
+  assert.deepEqual(
+    r.saved.map((s: { path: string }) => s.path),
+    [
+      join(dir, "_.._etc_passwd"),
+      join(dir, "Soc för ...pdf"),
+      join(dir, "2-Soc för ...pdf"),
+      join(dir, "attachment"),
+    ],
+  );
+  assert.equal(readdirSync(dir).length, 4);
+});
+
+test("safeFileName: separators, reserved and control characters, edges and length", async () => {
+  const { safeFileName } = await import("../../src/core/operations/save-news-attachments.js");
+  assert.equal(safeFileName("Vecka 50.pdf"), "Vecka 50.pdf");
+  assert.equal(safeFileName('a/b\\c:d*e?f"g<h>i|j\u0001k\u007f'), "a_b_c_d_e_f_g_h_i_j_k_");
+  assert.equal(safeFileName("..hidden. "), "hidden");
+  assert.equal(safeFileName("x".repeat(200)).length, 120);
+  assert.equal(safeFileName("..."), "attachment");
+});
+
 test("get_assignments around New Year: the default year is the week's own, not the calendar year", async (t) => {
   const { ctx } = makeContext();
   await run("login", ctx);

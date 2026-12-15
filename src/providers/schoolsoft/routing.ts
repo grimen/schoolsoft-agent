@@ -9,6 +9,8 @@ export const ROUTING: Required<CapabilityRouting> = {
   getParent: ["api"],
   getLunchWeek: ["api"],
   getNews: ["api"],
+  getNewsItem: ["api"],
+  getNewsAttachments: ["api"],
   getInbox: ["api"],
   getMessage: ["api"],
   getNextCalendarEvent: ["api"],
@@ -18,6 +20,9 @@ export const ROUTING: Required<CapabilityRouting> = {
   getAssignmentsWeek: ["api"],
   getAssignmentDetail: ["api"],
   getActivityLog: ["api"],
+  // The app API lists a news item's files but does not serve them; the web
+  // download link does, with the app session's cookies (no browser).
+  getNewsAttachmentFile: ["api"],
   getContacts: ["browser"],
   getSubjectRooms: ["api"],
   getBookings: ["browser"],

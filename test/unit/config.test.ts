@@ -21,6 +21,11 @@ test("precedence: earlier sources win, defaults fill the rest", () => {
   assert.equal(c.clientId, "vApp", "parent default client id");
   assert.equal(c.configDir, "/home/u/.config/schoolsoft-agent");
   assert.equal(c.stateDir, "/home/u/.config/schoolsoft-agent/state");
+  assert.equal(c.downloadDir, "/home/u/.config/schoolsoft-agent/downloads");
+  assert.equal(
+    resolveConfig([{ school: "s", downloadDir: "/elsewhere" }], defaults).downloadDir,
+    "/elsewhere",
+  );
 });
 
 test("student user type defaults to the eApp client id; explicit clientId wins", () => {
@@ -53,6 +58,7 @@ test("envSource maps SCHOOLSOFT_* and ignores empty strings", () => {
     SCHOOLSOFT_SCHOOL: "taby",
     SCHOOLSOFT_ORGID: "",
     SCHOOLSOFT_CALLBACK_PORT: "4000",
+    SCHOOLSOFT_DOWNLOAD_DIR: "/home/u/Skolan",
     OTHER: "x",
   });
   assert.deepEqual(s, {
@@ -64,6 +70,7 @@ test("envSource maps SCHOOLSOFT_* and ignores empty strings", () => {
     callbackPort: "4000",
     stateDir: undefined,
     configDir: undefined,
+    downloadDir: "/home/u/Skolan",
     browserEngine: undefined,
     browserCdp: undefined,
     cache: undefined,

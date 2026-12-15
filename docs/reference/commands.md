@@ -22,6 +22,8 @@ Global flags: `--school <slug>`, `--org-id <id>`, `--config-dir <dir>`, `--state
 | `get-assignments` | Get assignments | read-only, idempotent, needs login |
 | `get-assignment-detail` | Get assignment details | read-only, idempotent, needs login |
 | `get-news` | Get news | read-only, idempotent, needs login |
+| `get-news-item` | Get one news item | read-only, idempotent, needs login |
+| `save-news-attachments` | Save news attachments | read-only, idempotent, needs login |
 | `get-messages` | Get message inbox | read-only, idempotent, needs login |
 | `get-message` | Get one message | read-only, idempotent, needs login |
 | `get-activity-log` | Get activity log | read-only, idempotent, needs login |
@@ -313,6 +315,63 @@ Use when: "något nytt från skolan", "senaste nyheterna".
 
 ```bash
 schoolsoft-agent get-news
+```
+
+## `schoolsoft-agent get-news-item`
+
+Get one news item in full: its body as plain text too, who it was sent to, and
+its attachments (a veckobrev, for example). get_news only says whether there are any.
+
+Args:
+  - news_id (number): the news item, by its id from get_news.
+  - child_id (number, optional): from list_children.
+  - fresh (boolean, optional): read from SchoolSoft now instead of a recent in-memory copy.
+
+Returns: { child, news: { id, title, description, strippedDescription, fromDate, toDate, category,
+author, read, attachments: [{ fileId, name, type }], groupRecipients, ... } }.
+To read an attachment, save it with save_news_attachments.
+
+Use when: "vad står i nyheten", "vilka bilagor har veckobrevet".
+
+| Flag | Required | Description |
+|---|---|---|
+| `--news-id <number>` | yes | The news item: its id from get_news |
+| `--child-id <number>` | no | Child's student id from list_children. Defaults to the child currently in focus. |
+| `--fresh` | no | Skip the short-lived in-memory copy and read from SchoolSoft now. Use only when the user asks for the very latest. |
+
+```bash
+schoolsoft-agent get-news-item --news-id 1
+```
+
+## `schoolsoft-agent save-news-attachments`
+
+Download the files attached to one news item (a veckobrev, for example) and save them
+on this computer, so their contents can be read. Uses the signed-in session: no browser and
+no new login.
+
+Saved in news-<news_id>/ under the download folder (SCHOOLSOFT_DOWNLOAD_DIR, by default
+downloads/ in the configuration directory), readable only by this user. A file saved again
+replaces the earlier copy.
+
+Args:
+  - news_id (number): the news item, by its id from get_news.
+  - name (string, optional): only the attachment with this name (names from get_news_item).
+  - child_id (number, optional): from list_children.
+  - fresh (boolean, optional): read the attachment list from SchoolSoft now.
+
+Returns: { child, saved: [{ newsId, fileId, name, path, bytes, contentType }] }.
+
+Use when: "vad står i veckobrevet", "läs bilagan till nyheten".
+
+| Flag | Required | Description |
+|---|---|---|
+| `--news-id <number>` | yes | The news item: its id from get_news |
+| `--name <value>` | no | Only the attachment with this name (from get_news_item) |
+| `--child-id <number>` | no | Child's student id from list_children. Defaults to the child currently in focus. |
+| `--fresh` | no | Skip the short-lived in-memory copy and read from SchoolSoft now. Use only when the user asks for the very latest. |
+
+```bash
+schoolsoft-agent save-news-attachments --news-id 1
 ```
 
 ## `schoolsoft-agent get-messages`

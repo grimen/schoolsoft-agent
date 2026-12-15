@@ -95,7 +95,11 @@ test("JSON is byte-identical for every operation: no flag, --format json, --pret
     }
     if (op.name === "logout") assert.equal((await run("login")).code, EXIT.OK);
   }
-  assert.equal(succeeded, operations.length - 1, "all but report_absence (writes are off) ran");
+  assert.equal(
+    succeeded,
+    operations.length - 2,
+    "all but report_absence (writes are off) and save_news_attachments (no news item 1) ran",
+  );
 });
 
 test("JSON golden: get-messages prints exactly today's bytes", async () => {

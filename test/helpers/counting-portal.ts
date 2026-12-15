@@ -10,7 +10,9 @@ import type {
   Booking,
   ContactGroup,
   GuardianParent,
+  NewsAttachment,
   Portal,
+  PortalDownload,
   PortalFile,
   SubjectRoom,
   TablePage,
@@ -129,6 +131,22 @@ export class CountingPortal implements Portal {
   }
   async getBookings(): Promise<Booking[]> {
     return [{ title: await this.read("getBookings", []), slots: [] }];
+  }
+  async getNewsItem(u: number, o: number, s: number, newsId: number): Promise<unknown> {
+    return { id: newsId, title: await this.read("getNewsItem", [u, o, s, newsId]) };
+  }
+  async getNewsAttachments(
+    u: number,
+    o: number,
+    s: number,
+    newsId: number,
+  ): Promise<NewsAttachment[]> {
+    const name = await this.read("getNewsAttachments", [u, o, s, newsId]);
+    return [{ fileId: 1, name, type: "PDF" }];
+  }
+  async getNewsAttachmentFile(newsId: number, fileId: number): Promise<PortalDownload> {
+    const text = await this.read("getNewsAttachmentFile", [newsId, fileId]);
+    return { bytes: new TextEncoder().encode(text), contentType: "application/pdf" };
   }
   async getFiles(): Promise<PortalFile[]> {
     return [{ name: await this.read("getFiles", []), url: "https://example.test/f", type: "file" }];

@@ -232,6 +232,8 @@ export type {
   ActivityEntry,
   Booking,
   PortalFile,
+  NewsAttachment,
+  PortalDownload,
   TablePage,
   TableSection,
   AbsenceNotice,

@@ -23,6 +23,8 @@ import type {
   AbsenceReceipt,
   ActivityEntry,
   GuardianParent,
+  NewsAttachment,
+  PortalDownload,
   SubjectRoom,
 } from "../../../core/portal/types.js";
 import { AbsenceApi } from "./api/absence-api.js";
@@ -83,6 +85,17 @@ export class ApiPortal implements ApiPortalPart {
   getNews(userId: number, orgId: number, studentId: number): Promise<unknown[]> {
     return this.eva.getNews(userId, orgId, studentId);
   }
+  getNewsItem(userId: number, orgId: number, studentId: number, newsId: number): Promise<unknown> {
+    return this.eva.getNewsItem(userId, orgId, studentId, newsId);
+  }
+  getNewsAttachments(
+    userId: number,
+    orgId: number,
+    studentId: number,
+    newsId: number,
+  ): Promise<NewsAttachment[]> {
+    return this.eva.getNewsAttachments(userId, orgId, studentId, newsId);
+  }
   getInbox(userId: number, orgId: number): Promise<Message[]> {
     return this.eva.getInbox(userId, orgId);
   }
@@ -111,6 +124,9 @@ export class ApiPortal implements ApiPortalPart {
   }
   getSubjectRooms(): Promise<SubjectRoom[]> {
     return this.webview.getSubjectRooms();
+  }
+  getNewsAttachmentFile(newsId: number, fileId: number): Promise<PortalDownload> {
+    return this.webview.getNewsAttachmentFile(newsId, fileId);
   }
 
   // Legacy /rest

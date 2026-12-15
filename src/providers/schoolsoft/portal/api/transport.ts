@@ -6,6 +6,7 @@
  * points build it), in unit tests a fake.
  */
 import { guardNetwork, UpstreamError } from "../../../../core/errors/index.js";
+import { SessionLostError, type PortalDownload } from "../../../../core/portal/types.js";
 import type { FetchOptions } from "../../net.js";
 import { portalUrl } from "../../web-login.js";
 
@@ -15,7 +16,11 @@ export type ApiFetch = (
   school: string,
   options: FetchOptions,
   userAgent: string,
-) => Promise<{ status: number; data: unknown }>;
+) => Promise<{
+  status: number;
+  data: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+}>;
 
 const MOBILE_UA = "SchoolSoftPlus-Mobile/1.0";
 
@@ -48,6 +53,33 @@ export class SchoolsoftHttp {
       ),
     );
     return this.unwrap<T>(r, path);
+  }
+
+  /**
+   * A file, as bytes, with cookies. It follows redirects like `get`; a dead
+   * session lands on the login page, so an HTML answer means the session is
+   * gone, not a file.
+   */
+  async getFile(path: string, cookie: string): Promise<PortalDownload> {
+    this.beforeRead?.();
+    const r = await guardNetwork(() =>
+      this.fetchImpl(
+        portalUrl(this.school, path),
+        this.school,
+        {
+          headers: { Cookie: cookie },
+          responseType: "bytes",
+          redirect: "follow",
+          signal: this.signal,
+        },
+        MOBILE_UA,
+      ),
+    );
+    if (r.status !== 200) throw new UpstreamError(r.status, path);
+    const type = r.headers?.["content-type"];
+    const contentType = (Array.isArray(type) ? type[0] : type) ?? null;
+    if (contentType?.toLowerCase().startsWith("text/html")) throw new SessionLostError(path);
+    return { bytes: r.data as Uint8Array, contentType };
   }
 
   /** JSON POST with cookies for READ queries (legacy /rest endpoints); writes use postWrite. */

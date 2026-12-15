@@ -379,3 +379,82 @@ test("childOf with no children at all says so instead of listing nothing", () =>
     /No child with id 5\. Known children: none\./,
   );
 });
+
+test("news item and its attachments: Eva v2 with Bearer; the file through the download link with the app cookies", async () => {
+  const seen: { url: string; headers: Record<string, string>; responseType?: string }[] = [];
+  const answers: { status: number; data: unknown; headers?: Record<string, string | string[]> }[] =
+    [
+      { status: 200, data: { id: 5, attachments: [{ fileId: 9, name: "v50.pdf", type: "PDF" }] } },
+      { status: 200, data: { id: 5, attachments: [{ fileId: 9, name: "v50.pdf", type: "PDF" }] } },
+      {
+        status: 200,
+        data: new Uint8Array([37, 80, 68, 70]),
+        headers: { "content-type": "application/octet-stream, application/pdf" },
+      },
+      { status: 200, data: new Uint8Array([1]), headers: { "content-type": ["image/png", "x"] } },
+      { status: 200, data: new Uint8Array([2]) },
+      {
+        status: 200,
+        data: new Uint8Array([60]),
+        headers: { "content-type": "text/html;charset=UTF-8" },
+      },
+      { status: 404, data: new Uint8Array() },
+    ];
+  let reads = 0;
+  const api = new ApiPortal({
+    school: "taby",
+    accessToken: () => "TOK",
+    cookieHeader: () => "JSESSIONID=a",
+    beforeRead: () => void reads++,
+    fetchImpl: async (url, _school, o) => {
+      seen.push({
+        url,
+        headers: (o.headers ?? {}) as Record<string, string>,
+        responseType: o.responseType,
+      });
+      return answers.shift()!;
+    },
+  });
+  assert.deepEqual(await api.getNewsItem(21, 20, 17, 5), {
+    id: 5,
+    attachments: [{ fileId: 9, name: "v50.pdf", type: "PDF" }],
+  });
+  assert.deepEqual(await api.getNewsAttachments(21, 20, 17, 5), [
+    { fileId: 9, name: "v50.pdf", type: "PDF" },
+  ]);
+  for (const s of seen) {
+    assert.equal(
+      s.url,
+      "https://sms.schoolsoft.se/taby/eva/api/v2/parent/21/schools/20/news/5?studentId=17&langId=1",
+    );
+    assert.equal(s.headers.Authorization, "Bearer TOK");
+  }
+
+  assert.deepEqual(await api.getNewsAttachmentFile(5, 9), {
+    bytes: new Uint8Array([37, 80, 68, 70]),
+    contentType: "application/octet-stream, application/pdf",
+  });
+  assert.deepEqual(seen[2], {
+    url: "https://sms.schoolsoft.se/taby/jsp/student/right_student_file_download.jsp?requestid1=5&requestid2=1&object=news&fileid=9",
+    headers: { Cookie: "JSESSIONID=a" },
+    responseType: "bytes",
+  });
+  assert.equal((await api.getNewsAttachmentFile(5, 9)).contentType, "image/png");
+  assert.equal((await api.getNewsAttachmentFile(5, 9)).contentType, null);
+  await assert.rejects(api.getNewsAttachmentFile(5, 9), (e: Error & { key?: string }) => {
+    assert.equal(e.key, "app_session_lost", "an HTML answer is the login page, not a file");
+    return true;
+  });
+  await assert.rejects(api.getNewsAttachmentFile(5, 9), /HTTP 404/);
+  assert.equal(reads, 7);
+
+  const signedOut = new ApiPortal({
+    school: "taby",
+    accessToken: () => null,
+    cookieHeader: () => null,
+    fetchImpl: async () => {
+      throw new Error("must not be called");
+    },
+  });
+  assert.throws(() => signedOut.getNewsAttachmentFile(5, 9), /no session cookies/);
+});
