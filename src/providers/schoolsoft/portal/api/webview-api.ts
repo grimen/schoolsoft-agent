@@ -3,7 +3,7 @@
  * from the token → cookie exchange, bound to one child (childInFocus).
  * Schedule, assignments and the subject rooms behind the React Ämne view.
  */
-import type { SubjectRoom } from "../../../../core/portal/types.js";
+import type { PortalDownload, SubjectRoom } from "../../../../core/portal/types.js";
 import type { CalendarEvent, Lesson } from "../../../../core/domain/schemas.js";
 import { sortCalendar, toCalendarEvents } from "../domain/agenda.js";
 import { toLessons } from "../domain/lessons.js";
@@ -16,7 +16,7 @@ export class WebviewApi {
     private readonly cookieHeader: () => string | null,
   ) {}
 
-  private async cookie<T>(path: string): Promise<T> {
+  private sessionCookie(): string {
     const cookie = this.cookieHeader();
     if (!cookie)
       throw new AgentError({
@@ -25,7 +25,29 @@ export class WebviewApi {
         params: { reason: "no session cookies" },
         hint: "login",
       });
-    return this.http.get<T>(path, { Cookie: cookie });
+    return cookie;
+  }
+
+  private cookie<T>(path: string): Promise<T> {
+    return this.http.get<T>(path, { Cookie: this.sessionCookie() });
+  }
+
+  /**
+   * A news attachment's file through the web page's download link: the app
+   * API lists the files but does not serve them. `requestid1` is the news id
+   * and `requestid2` is always 1 in every link seen (2026-12-15).
+   */
+  getNewsAttachmentFile(newsId: number, fileId: number): Promise<PortalDownload> {
+    const query = new URLSearchParams({
+      requestid1: String(newsId),
+      requestid2: "1",
+      object: "news",
+      fileid: String(fileId),
+    });
+    return this.http.getFile(
+      `/jsp/student/right_student_file_download.jsp?${query}`,
+      this.sessionCookie(),
+    );
   }
 
   getSession(): Promise<unknown> {

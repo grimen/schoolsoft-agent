@@ -118,7 +118,7 @@ test("MCP publishes an outputSchema for exactly the five typed operations", asyn
     "week",
     "year",
   ]);
-  assert.equal(tools.length, 25);
+  assert.equal(tools.length, 27);
   assert.deepEqual(
     operations.filter((op) => op.output).map((op) => op.name),
     TYPED,

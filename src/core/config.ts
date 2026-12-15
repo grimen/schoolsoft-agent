@@ -47,6 +47,8 @@ export interface Config {
   stateDir: string;
   /** Directory of config.json and caches. */
   configDir: string;
+  /** Where save_news_attachments puts files (school documents: personal data). */
+  downloadDir: string;
   /** Headless browser engine for browser-only capabilities. */
   browser: BrowserEngine;
   /** Operations that change data at the school portal may run. Off unless the user turns it on. */
@@ -69,6 +71,7 @@ export interface ConfigSource {
   callbackPort?: number | string;
   stateDir?: string;
   configDir?: string;
+  downloadDir?: string;
   browserEngine?: string;
   browserCdp?: string;
   allowWrites?: boolean | string;
@@ -184,6 +187,7 @@ export const ENV = {
   callbackPort: "SCHOOLSOFT_CALLBACK_PORT",
   stateDir: "SCHOOLSOFT_STATE_DIR",
   configDir: "SCHOOLSOFT_CONFIG_DIR",
+  downloadDir: "SCHOOLSOFT_DOWNLOAD_DIR",
   browserEngine: "SCHOOLSOFT_BROWSER_ENGINE",
   browserCdp: "SCHOOLSOFT_BROWSER_CDP",
   allowWrites: "SCHOOLSOFT_ALLOW_WRITES",
@@ -208,6 +212,7 @@ export function envSource(env: Record<string, string | undefined>): ConfigSource
     callbackPort: pick(ENV.callbackPort),
     stateDir: pick(ENV.stateDir),
     configDir: pick(ENV.configDir),
+    downloadDir: pick(ENV.downloadDir),
     browserEngine: pick(ENV.browserEngine),
     browserCdp: pick(ENV.browserCdp),
     allowWrites: pick(ENV.allowWrites),
@@ -370,6 +375,7 @@ export function resolveConfig(
     callbackPort,
     stateDir: first(sources, "stateDir") ?? join(configDir, "state"),
     configDir,
+    downloadDir: first(sources, "downloadDir") ?? join(configDir, "downloads"),
     browser,
     allowWrites: parseSwitch(first(sources, "allowWrites"), "allowWrites"),
     cache: resolveCache(first(sources, "cache")),

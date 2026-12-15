@@ -24,6 +24,15 @@ export interface Portal {
   /** One ISO week's lunch menu; `year` is the ISO week-year, used to date each day. */
   getLunchWeek(orgId: number, week: number, year: number): Promise<LunchDay[]>;
   getNews(userId: number, orgId: number, studentId: number): Promise<unknown[]>;
+  /** One news item in full (body, recipients, attachments), as the portal sends it. */
+  getNewsItem(userId: number, orgId: number, studentId: number, newsId: number): Promise<unknown>;
+  /** The files attached to one news item, validated; drift throws ResponseDriftError. */
+  getNewsAttachments(
+    userId: number,
+    orgId: number,
+    studentId: number,
+    newsId: number,
+  ): Promise<NewsAttachment[]>;
   /** Inbox summaries in the portal's order. */
   getInbox(userId: number, orgId: number): Promise<Message[]>;
   getMessage(userId: number, orgId: number, messageId: number): Promise<unknown>;
@@ -38,6 +47,8 @@ export interface Portal {
   getAssignmentDetail(id: number): Promise<{ view: unknown; sections: unknown }>;
   /** Verksamhetslogg: activity log entries (legacy /rest endpoint, read-only POST with cookies). */
   getActivityLog(limit?: number): Promise<ActivityEntry[]>;
+  /** One file attached to a news item, by the ids getNewsAttachments gives (cookies, not the token). */
+  getNewsAttachmentFile(newsId: number, fileId: number): Promise<PortalDownload>;
   // ----- browser: legacy JSP pages (no API) -----
   /** Kontaktlistor: the child's class list as the page shows it. */
   getContacts(): Promise<ContactGroup[]>;
@@ -73,6 +84,8 @@ export const CAPABILITIES: readonly Capability[] = [
   "getParent",
   "getLunchWeek",
   "getNews",
+  "getNewsItem",
+  "getNewsAttachments",
   "getInbox",
   "getMessage",
   "getNextCalendarEvent",
@@ -82,6 +95,7 @@ export const CAPABILITIES: readonly Capability[] = [
   "getAssignmentsWeek",
   "getAssignmentDetail",
   "getActivityLog",
+  "getNewsAttachmentFile",
   "getContacts",
   "getSubjectRooms",
   "getBookings",
@@ -163,6 +177,19 @@ export interface PortalFile {
   category?: string;
   url: string;
   type: "file" | "link";
+}
+/** A file attached to a news item. */
+export interface NewsAttachment {
+  fileId: number;
+  name: string;
+  /** The portal's word for the kind of file, e.g. "PDF". */
+  type: string;
+}
+/** A file as the portal sent it. */
+export interface PortalDownload {
+  bytes: Uint8Array;
+  /** The answer's Content-Type, when it named one. */
+  contentType: string | null;
 }
 
 // ----- writes -----

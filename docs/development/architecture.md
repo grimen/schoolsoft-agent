@@ -264,6 +264,7 @@ Precedence: CLI flags → `SCHOOLSOFT_*` environment → `config.json` → defau
 | `callbackPort`          | `SCHOOLSOFT_CALLBACK_PORT`           | `43117`                                                           |
 | `configDir`             | `SCHOOLSOFT_CONFIG_DIR`              | platform config dir (`doctor` prints it)                          |
 | `stateDir`              | `SCHOOLSOFT_STATE_DIR`               | `<configDir>/state`                                               |
+| `downloadDir`           | `SCHOOLSOFT_DOWNLOAD_DIR`            | `<configDir>/downloads`                                           |
 | `cache`                 | `SCHOOLSOFT_CACHE`                   | `on` (in-memory read cache; `off` disables)                       |
 | `keepalive`             | `SCHOOLSOFT_KEEPALIVE`               | `off`; `app` renews the token, `all` also touches the web session |
 | `keepaliveWebMinutes`   | `SCHOOLSOFT_KEEPALIVE_WEB_MINUTES`   | `10` (5 to 120)                                                   |
@@ -297,6 +298,7 @@ Precedence: CLI flags → `SCHOOLSOFT_*` environment → `config.json` → defau
 | `<stateDir>/session.enc`         | per account: tokens, cookies, children's names/ids/class            | personal data |
 | `<stateDir>/session-history.enc` | per account: timestamps and counters of logins, refreshes, losses   | low           |
 | `<stateDir>/login-pending.enc`   | while a login runs: start time, process id, login URL, failure text | low           |
+| `<downloadDir>/news-<id>/*`      | news attachments saved by `save_news_attachments`, as sent          | personal data |
 
 Every file and directory above is created through `src/core/private-files.ts`: directories 0700, files 0600, written to a temporary file and renamed into place (`key.bin` is created exclusively, so two processes agree on one key). `make boundaries` refuses a file-creating `node:fs` import anywhere else in `src`. The three `.enc` files in the state directory are AES-256-GCM with `key.bin` (`src/core/session/sealed.ts`); the history and the marker are bound to their file name. Builds up to 0.3.0 wrote `session-history.json` and `login-pending.json` in plaintext: the history is read from there until the sealed file is written, and the old file is deleted after that; an old marker is removed with the next one. See `docs/planning/specs/2026-09-26-privacy-small-fixes.md`.
 

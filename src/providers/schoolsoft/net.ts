@@ -18,8 +18,8 @@ export interface SendOptions {
   method?: string;
   headers?: Record<string, string>;
   body?: string;
-  /** How to read the answer's body: JSON (null when it is not JSON, the default) or text. */
-  responseType?: "json" | "text";
+  /** How to read the answer's body: JSON (null when it is not JSON, the default), text or raw bytes (a file). */
+  responseType?: "json" | "text" | "bytes";
 }
 
 /**
@@ -129,14 +129,15 @@ async function sendToPortal(
     redirect: "manual",
     signal: abort ? AbortSignal.any([abort, timeout]) : timeout,
   });
-  const text = await res.text();
+  const bytes = options.responseType === "bytes" ? new Uint8Array(await res.arrayBuffer()) : null;
+  const text = bytes ? "" : await res.text();
   const headers: Record<string, string> = {};
   res.headers.forEach((value, name) => {
     if (name !== "set-cookie") headers[name] = value;
   });
   return {
     status: res.status,
-    data: options.responseType === "text" ? text : parseJson(text),
+    data: bytes ?? (options.responseType === "text" ? text : parseJson(text)),
     headers,
     setCookies: res.headers.getSetCookie(),
   };

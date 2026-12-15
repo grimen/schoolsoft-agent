@@ -22,6 +22,8 @@ export const DEFAULT_CACHE_TTL_MS: CacheTtls = {
   getCalendar: 30 * MINUTE,
   // Feeds: long enough for the follow-up question in the same conversation.
   getNews: 10 * MINUTE,
+  getNewsItem: 10 * MINUTE,
+  getNewsAttachments: 10 * MINUTE,
   getAssignmentsWeek: 10 * MINUTE,
   getAssignmentDetail: 10 * MINUTE,
   getActivityLog: 10 * MINUTE,

@@ -25,6 +25,7 @@ import { toLessons } from "../../src/providers/schoolsoft/portal/domain/lessons.
 import { toCalendarEvents } from "../../src/providers/schoolsoft/portal/domain/agenda.js";
 import { toLunchDays } from "../../src/providers/schoolsoft/portal/domain/lunch.js";
 import { toMessages } from "../../src/providers/schoolsoft/portal/domain/inbox.js";
+import { toNewsAttachments } from "../../src/providers/schoolsoft/portal/domain/news.js";
 import { rawInbox, rawLessonsWeek, rawParent } from "../helpers/portal-json.js";
 
 test("Stockholm offsets: +01:00 in winter, +02:00 in summer, whatever the host's timezone", () => {
@@ -198,5 +199,34 @@ test("inbox: epoch dates, missing previews, senders without a name or without a 
   assert.throws(
     () => toMessages([{ ...base, date: "last Tuesday" }]),
     (e: unknown) => e instanceof ResponseDriftError && /0\.date/.test(e.detail),
+  );
+});
+
+test("news item: its attachments as recorded live; none, null or untyped are fine; drift is named", () => {
+  // The live shape (2026-12-15), values invented.
+  const item = {
+    id: 900101,
+    title: "Veckobrev v. 37",
+    description: "<p>Här kommer veckobrevet.</p>",
+    strippedDescription: "Här kommer veckobrevet.",
+    attachments: [
+      { fileId: 201, name: "Veckobrev v37.pdf", type: "PDF" },
+      { fileId: 202, name: "Bild.png", type: null },
+    ],
+    images: [],
+    groupRecipients: ["Röd"],
+  };
+  assert.deepEqual(toNewsAttachments(item), [
+    { fileId: 201, name: "Veckobrev v37.pdf", type: "PDF" },
+    { fileId: 202, name: "Bild.png", type: "" },
+  ]);
+  assert.deepEqual(toNewsAttachments({ id: 1 }), []);
+  assert.deepEqual(toNewsAttachments({ attachments: null }), []);
+  assert.throws(
+    () => toNewsAttachments({ attachments: [{ fileId: "201", name: "x" }] }),
+    (e: unknown) =>
+      e instanceof ResponseDriftError &&
+      e.where === "getNewsAttachments" &&
+      /attachments\.0\.fileId/.test(e.detail),
   );
 });

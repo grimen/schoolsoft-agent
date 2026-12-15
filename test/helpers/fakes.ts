@@ -152,6 +152,23 @@ export const fakePortal = {
   getBookings: async () => [
     { title: "Utvecklingssamtal", slots: [{ start: "2026-10-01 15:00", status: "available" }] },
   ],
+  getNewsItem: async (_u: number, _o: number, _s: number, newsId: number) => ({
+    id: newsId,
+    title: "Veckobrev röd v. 50",
+    strippedDescription: "Här kommer veckobrevet.",
+    attachments: newsId === 528556 ? [{ fileId: 688790, name: "Vecka 50.pdf", type: "PDF" }] : [],
+  }),
+  getNewsAttachments: async (_u: number, _o: number, _s: number, newsId: number) =>
+    newsId === 528556
+      ? [
+          { fileId: 688790, name: "Vecka 50.pdf", type: "PDF" },
+          { fileId: 688791, name: "Matsedel.pdf", type: "PDF" },
+        ]
+      : [],
+  getNewsAttachmentFile: async (newsId: number, fileId: number) => ({
+    bytes: new TextEncoder().encode(`%PDF ${newsId}/${fileId}`),
+    contentType: "application/pdf",
+  }),
   getFiles: async () => [
     { name: "Veckobrev", url: "https://example.test/veckobrev.pdf", type: "file" },
   ],
@@ -226,6 +243,7 @@ export const testConfig: Config = {
   callbackPort: 43117,
   stateDir: "/tmp/unused",
   configDir: "/tmp/unused",
+  downloadDir: "/tmp/unused/downloads",
   browser: { kind: "chromium", headless: true },
   cache: true,
   keepalive: { mode: "off", webIntervalMs: 600_000, quietHours: null },

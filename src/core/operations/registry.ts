@@ -11,6 +11,8 @@ import { getLunchMenu } from "./get-lunch-menu.js";
 import { getAssignments } from "./get-assignments.js";
 import { getAssignmentDetail } from "./get-assignment-detail.js";
 import { getNews } from "./get-news.js";
+import { getNewsItem } from "./get-news-item.js";
+import { saveNewsAttachments } from "./save-news-attachments.js";
 import { getMessages } from "./get-messages.js";
 import { getMessage } from "./get-message.js";
 import { getContacts } from "./get-contacts.js";
@@ -38,6 +40,8 @@ export const operations: readonly Operation[] = [
   getAssignments,
   getAssignmentDetail,
   getNews,
+  getNewsItem,
+  saveNewsAttachments,
   getMessages,
   getMessage,
   getActivityLog,
